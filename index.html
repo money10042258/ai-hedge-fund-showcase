@@ -1,170 +1,384 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Hedge Fund — 依原版文件重現展示站</title>
+<title>AI Hedge Fund — 依原版文件重現展示站（補滿版）</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:#0b1220;color:#e8eef7}
-header{padding:18px;background:linear-gradient(135deg,#10233f,#0b1220);border-bottom:3px solid #f5c542}
-h1{margin:0 0 6px;font-size:28px}.warn{background:#3a2b00;border:1px solid #f5c542;color:#ffe9a8;padding:10px;border-radius:10px;line-height:1.6}
-main{max-width:1180px;margin:auto;padding:16px;display:grid;gap:16px}
-section{background:#121c2e;border:1px solid #263650;border-radius:14px;padding:16px}
-h2{margin:0 0 10px;font-size:20px}label{display:block;font-size:13px;color:#a9bcd4;margin:8px 0 4px}
-input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #355078;background:#0b1220;color:#fff;font-size:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-button{background:#f5c542;color:#111;border:0;padding:12px 18px;border-radius:10px;font-weight:800;font-size:16px;cursor:pointer}
-button.alt{background:#233653;color:#e8eef7}button.danger{background:#c0392b;color:#fff}button:disabled{opacity:.45}
-.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.agent{border:1px solid #355078;border-radius:10px;padding:10px;background:#0e1728}.agent b{font-size:15px}.agent p{margin:5px 0;color:#a9bcd4;font-size:13px;line-height:1.5}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #263650;padding:8px;text-align:left;vertical-align:top}
-.buy{color:#4ade80;font-weight:800}.sell{color:#f87171;font-weight:800}.hold{color:#f5c542;font-weight:800}
-.tag{display:inline-block;padding:2px 8px;border-radius:99px;background:#233653;font-size:12px;margin:2px}
-.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.kpi div{background:#0e1728;border-radius:10px;padding:12px}.kpi b{font-size:22px;display:block}
-canvas{width:100%;height:260px;background:#0b1220;border-radius:10px}
-small,.muted{color:#a9bcd4;line-height:1.6}.scroll{overflow-x:auto}
+:root{--bg:#0c0a14;--card:#17142a;--card2:#100d20;--tx:#ece9f7;--mut:#a49ec4;--acc:#a78bfa;--grn:#34d399;--red:#fb7185;--yel:#fbbf24;--bd:#2e2850}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.65}
+header{padding:28px 20px 10px;max-width:1180px;margin:auto}h1{margin:0;font-size:29px}h2{font-size:20px;margin:0 0 10px}h3{font-size:15.5px;margin:14px 0 6px}
+.sub{color:var(--mut)}.wrap{max-width:1180px;margin:auto;padding:14px 20px 50px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#2e1065;color:#c4b5fd;font-size:12px;margin-right:6px}
+.warn{background:#3a2b10;border:1px solid #8a6d1f;border-radius:10px;padding:10px 14px;color:#fde68a}
+button{background:#7c3aed;color:#fff;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;font-size:14px;margin:3px 2px}
+button:hover{background:#8b5cf6}button.ghost{background:#1e1b33;border:1px solid var(--bd);color:var(--tx)}button.on{background:#5b21b6;outline:2px solid var(--acc)}
+input,select,textarea{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:14px;width:100%}
+label{font-size:13px;color:var(--mut);display:block;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:right;vertical-align:top}th:first-child,td:first-child{text-align:left}th{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:860px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.kpi{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:12px}.kpi b{font-size:20px;display:block}.kpi span{color:var(--mut);font-size:12.5px}
+.pos{color:var(--grn)}.neg{color:var(--red)}.mut{color:var(--mut);font-size:13px}canvas{width:100%;height:300px;background:var(--card2);border-radius:10px}
+.bar{height:13px;background:#241f45;border-radius:7px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%}
+.scroll{overflow-x:auto}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.row input,.row select{width:auto}
+details{margin-top:8px}summary{cursor:pointer;color:var(--acc)}code{background:#100d20;padding:1px 6px;border-radius:5px;color:#c4b5fd}
+.tag{padding:1px 8px;border-radius:99px;font-size:12px}.buy{background:#064e3b;color:#6ee7b7}.sell{background:#4c0519;color:#fda4af}.hold{background:#3f3f1a;color:#fde68a}
 </style></head><body>
-<header><h1>🏦 AI Hedge Fund（AI 對沖基金團隊）</h1>
-<div class="warn"><b>誠實標示：</b>本站依 virattt/ai-hedge-fund 原版公開 README／文件重現，<b>不是原版軟體</b>，未執行、未安裝原版。原版為教育研究概念驗證、<b>不做真實交易</b>；本站全部紙上模擬、不下真單、不構成投資建議。股票數字為<b>示範數據（mock）</b>，代理人為規則式模擬、不是 LLM、不是真人本人意見。</div>
-<p class="muted">原版：virattt/ai-hedge-fund，MIT，查核時 65,351 星（2026-12-31）。現行 README 為互動式終端 app（紙上交易＋回測）；經典版文件另列 19 位代理人（13 位投資大師＋4 位分析＋風控＋組合管理），本站兩者都盤點、都做。</p></header>
-<main>
-<section><h2>1️⃣ 建立基金（原版：strategies／capital／cadence／tickers）</h2>
-<div class="grid">
-<div><label>基金名稱</label><input id="fundName" value="BB 示範基金"></div>
-<div><label>股票代號（逗號分隔，可自訂）</label><input id="tickers" value="AAPL,MSFT,NVDA"></div>
-<div><label>紙上資金（美元，假錢）</label><input id="capital" type="number" value="100000"></div>
-<div><label>策略</label><select id="strategy"><option value="balanced">均衡共識</option><option value="value">價值優先（價值派權重×2）</option><option value="growth">成長優先（成長派權重×2）</option><option value="defensive">防守（風控上限減半）</option></select></div>
-<div><label>執行節奏 cadence</label><select id="cadence"><option>每日</option><option>每週</option><option>每月</option></select></div>
-<div><label>單一持倉上限 %（風控）</label><input id="maxPos" type="number" value="25" min="1" max="100"></div>
+<header>
+<span class="badge">學習展示 · 非原版軟體</span><span class="badge">紙上模擬 · 永不下真單</span>
+<h1>🏦 AI Hedge Fund（AI 對沖基金團隊）— 補滿版</h1>
+<p class="sub">原版概念：一群 AI 分析師代理人（價值派、成長派、技術派、情緒派……）各自對股票投票買／賣／持有，風控經理核准倉位，組合經理彙總決策。本站照原版文件流程重現：<b>建立基金 → 多分析師真加權投票 → 風控倉位計算 → 組合配置模擬 → 回測 → 決策帳本</b>。每位分析師的分數都由你輸入的財務指標即時算出，改數字投票就變。</p>
+<div class="warn">誠實標示：原版用 LLM 代理人＋真實財報資料；本站用<b>規則式評分函數</b>模擬各派邏輯（公式公開在程式裡）、示範股票數據、紙上模擬。不是原版、不連券商、不下單、非投資建議。</div>
+</header>
+<div class="wrap">
+
+<section class="card"><h2>① 建立基金（原版：strategies／capital／tickers）</h2>
+<div class="grid4">
+<div><label>基金名稱</label><input id="fundName" value="BB 紙上基金一號"></div>
+<div><label>初始資金（元）</label><input id="capital" type="number" value="1000000" step="10000"></div>
+<div><label>單一持股上限 %</label><input id="maxPos" type="number" value="25"></div>
+<div><label>風險承受（年化波動目標 %）</label><input id="volTarget" type="number" value="18"></div>
 </div>
-<p><button class="alt" onclick="preset('all')">全選代理人</button> <button class="alt" onclick="preset('value')">價值派</button> <button class="alt" onclick="preset('growth')">成長派</button> <button class="alt" onclick="preset('none')">全不選</button></p>
-<div class="agents" id="agents"></div>
-<p style="margin-top:14px"><button id="runBtn" onclick="runAnalysis()">▶ 執行分析：代理人投票 → 風控 → 組合決策</button></p>
-<p class="muted" id="status">預設已選全部代理人與 AAPL,MSFT,NVDA，按上面大按鈕即可。示範股票：AAPL／MSFT／NVDA／TSLA／GOOGL 有內建示範指標；其他代號會以代號種子產生 mock 指標並標明。</p>
+<div class="row" style="margin-top:10px">
+<button class="ghost" onclick="presetStock('value')">載入價值股範例</button>
+<button class="ghost" onclick="presetStock('growth')">載入成長股範例</button>
+<button class="ghost" onclick="presetStock('bubble')">載入泡沫股範例</button>
+<button class="ghost" onclick="presetStock('distress')">載入困境股範例</button>
+<button class="ghost" onclick="randomStock()">隨機產生一檔</button>
+</div>
+<h3>標的財務指標（可改，分析師即時重算）</h3>
+<div class="grid4">
+<div><label>股票代號/名稱</label><input id="ticker" value="DEMO 價值製造"></div>
+<div><label>股價（元）</label><input id="mPrice" type="number" value="85" step="0.5"></div>
+<div><label>本益比 PE</label><input id="mPE" type="number" value="11" step="0.5"></div>
+<div><label>股價淨值比 PB</label><input id="mPB" type="number" value="1.2" step="0.1"></div>
+<div><label>ROE %</label><input id="mROE" type="number" value="16" step="0.5"></div>
+<div><label>淨利率 %</label><input id="mNM" type="number" value="12" step="0.5"></div>
+<div><label>營收成長 %</label><input id="mGR" type="number" value="8" step="1"></div>
+<div><label>EPS 成長 %</label><input id="mEG" type="number" value="10" step="1"></div>
+<div><label>負債比 %</label><input id="mDR" type="number" value="35" step="1"></div>
+<div><label>自由現金流殖利率 %</label><input id="mFCF" type="number" value="7" step="0.5"></div>
+<div><label>殖利率 %</label><input id="mDY" type="number" value="4.2" step="0.1"></div>
+<div><label>股價 vs 200 日均線 %</label><input id="mTrend" type="number" value="6" step="1"></div>
+<div><label>RSI（0~100）</label><input id="mRSI" type="number" value="55" step="1"></div>
+<div><label>新聞情緒（-100~100）</label><input id="mSent" type="number" value="25" step="5"></div>
+<div><label>內部人買賣（-100~100）</label><input id="mInsider" type="number" value="30" step="5"></div>
+<div><label>年化波動率 %</label><input id="mVol" type="number" value="22" step="1"></div>
+<div><label>護城河評分（0~100）</label><input id="mMoat" type="number" value="70" step="5"></div>
+<div><label>管理層評分（0~100）</label><input id="mMgmt" type="number" value="65" step="5"></div>
+<div><label>顛覆潛力（0~100）</label><input id="mDisrupt" type="number" value="35" step="5"></div>
+<div><label>做空比例 %（空頭部位）</label><input id="mShort" type="number" value="3" step="0.5"></div>
+</div>
 </section>
 
-<section><h2>2️⃣ 代理人投票結果（買／賣／持有＋信心＋理由）</h2><div id="votes" class="scroll"><p class="muted">尚未執行。</p></div></section>
+<section class="card"><h2>② 多分析師投票（真加權：權重可調）</h2>
+<p class="mut">13 位分析師各用自己的公式把上面指標換算成 -100~+100 分數與信心；加權總分決定方向。權重欄可改，改完按「重新投票」。</p>
+<div class="row">
+<button onclick="vote()">🗳️ 重新投票</button>
+<button class="ghost" onclick="weightPreset('equal')">權重：等權</button>
+<button class="ghost" onclick="weightPreset('value')">權重：價值派主導</button>
+<button class="ghost" onclick="weightPreset('growth')">權重：成長派主導</button>
+<button class="ghost" onclick="weightPreset('quant')">權重：量化派主導</button>
+<button class="ghost" onclick="sensitivity()">敏感度：PE 變動如何影響投票</button>
+</div>
+<div class="grid3" id="voteKpis" style="margin:12px 0"></div>
+<div class="scroll"><table id="analystTable"></table></div>
+<div class="scroll"><table id="sensTable" style="margin-top:10px"></table></div>
+</section>
 
-<section><h2>3️⃣ 風控經理＋組合經理決策（核准後才紙上執行）</h2>
-<div id="decision"><p class="muted">尚未執行。</p></div>
-<p><button id="approveBtn" disabled onclick="approve()">✅ 核准並紙上執行（假錢）</button>
-<button class="danger" id="killBtn" onclick="toggleKill()">🛑 Kill switch：停機（原版 h/r）</button></p>
-<div class="kpi"><div>紙上現金<b id="cash">—</b></div><div>持倉市值（示範價）<b id="holdVal">—</b></div><div>NAV 淨值<b id="nav">—</b></div><div>狀態<b id="haltState">運行中</b></div></div>
-<div id="holdings" class="scroll"></div></section>
+<section class="card"><h2>③ 風控經理＋組合經理決策</h2>
+<p class="mut">風控用波動目標與凱利公式上限算倉位；組合經理把投票方向×信心×風控上限合成最終下單（紙上）。</p>
+<div class="grid4">
+<div><label>預估勝率 %（凱利）</label><input id="kellyP" type="number" value="58"></div>
+<div><label>盈虧比（賺:賠）</label><input id="kellyB" type="number" value="1.6" step="0.1"></div>
+<div><label>凱利折扣（0~1，半凱利=0.5）</label><input id="kellyF" type="number" value="0.5" step="0.1"></div>
+<div><label>停損 %</label><input id="stopLoss" type="number" value="12"></div>
+</div>
+<div class="row" style="margin-top:10px"><button onclick="decide()">⚖️ 風控核准＋產生決策</button>
+<button class="ghost" onclick="addToPortfolio()">加入組合（紙上買入）</button>
+<button class="ghost" onclick="clearPortfolio()">清空組合</button></div>
+<div id="decisionOut" style="margin-top:12px"></div>
+<h3>紙上組合</h3>
+<div class="scroll"><table id="pfTable"></table></div>
+<div id="pfBars" style="margin-top:10px"></div>
+<p class="mut" id="pfMsg">組合是空的。先投票、決策，再加入。</p>
+</section>
 
-<section><h2>4️⃣ 紙上交易帳本（session history，雜湊鏈 mock）</h2>
-<p class="muted">原版帳本存於 <code>~/.hedge-fund/paper/&lt;name&gt;/</code> 且為 hash-chained ledger；本站為頁面內子集：每筆含前筆雜湊，可匯出 JSON。重新整理即重置（與原版持久化不同，已標明）。</p>
-<div id="ledger" class="scroll"><p class="muted">尚無紀錄。</p></div>
-<p><button class="alt" onclick="exportLedger()">⬇ 匯出帳本 JSON</button></p></section>
+<section class="card"><h2>④ 回測 Backtesting（示範價格路徑，紙上）</h2>
+<p class="mut">用目前投票分數當訊號強度，模擬 250 日：訊號為正持有、為負空手（不放空），含交易成本，與買入持有基準比較。換隨機種子看結果如何變——回測好看不代表未來。</p>
+<div class="grid4">
+<div><label>隨機種子</label><input id="btSeed" type="number" value="42"></div>
+<div><label>年化漂移 %（市場趨勢）</label><input id="btDrift" type="number" value="8"></div>
+<div><label>交易成本 %（每次進出）</label><input id="btCost" type="number" value="0.2" step="0.05"></div>
+<div><label>再平衡間隔（日）</label><input id="btReb" type="number" value="20"></div>
+</div>
+<div class="row" style="margin-top:10px"><button onclick="backtest()">▶ 執行回測</button>
+<button class="ghost" onclick="backtestMulti()">跑 20 個種子看分布</button>
+<button class="ghost" onclick="exportLedger()">匯出決策帳本 JSON</button></div>
+<canvas id="btChart" width="1080" height="300" style="margin-top:10px"></canvas>
+<div class="grid3" id="btOut" style="margin-top:12px"></div>
+<p class="mut" id="btMsg"></p>
+</section>
 
-<section><h2>5️⃣ 回測 Backtesting（mock 歷史，權益曲線 vs 基準）</h2>
-<div class="grid"><div><label>回測天數</label><input id="btDays" type="number" value="120" min="20" max="500"></div>
-<div><label>交易成本 %（每次調倉）</label><input id="btCost" type="number" value="0.1" step="0.05"></div></div>
-<p><button onclick="runBacktest()">▶ 跑回測（先執行上方分析取得共識傾斜）</button></p>
-<canvas id="chart" width="1000" height="300"></canvas><div id="btOut" class="muted">黃線＝基金（mock），藍線＝基準（mock 等權）。原版結果存 <code>~/.hedge-fund/research/</code>、基金定義存 <code>~/.hedge-fund/mandates/</code>（不含 tickers、回測時選股票池）——本站以匯出 JSON 代替，本機路徑 blocked。</div></section>
+<section class="card"><h2>⑤ 決策帳本（session history）</h2>
+<div class="scroll"><table id="ledger"></table></div>
+<p class="mut">每次投票/決策/加入組合都會記一筆，含簡單雜湊鏈（前一筆雜湊參與下一筆計算，改舊紀錄會對不上——示範原版的稽核概念，非真區塊鏈）。</p>
+</section>
 
-<section><h2>6️⃣ 覆蓋清單（照原版 README／文件編號盤點）</h2><div class="scroll"><table id="coverage"></table></div>
-<p class="muted">狀態說明：✅可操作＝本站真能跑；🟡子集/mock＝有做但用示範數據或簡化；⛔blocked＝需金鑰／本機檔案／執行原版，本站不做並標明；ℹ️資訊＝文件說明。</p></section>
-</main>
+<section class="card"><h2>⑥ 分析師圖鑑（各派邏輯白話）</h2>
+<div class="scroll"><table id="roster"></table></div>
+<details><summary>原版怎麼跑（文字說明，未在本頁執行）</summary>
+<p>原版 ai-hedge-fund 是 Python 專案：設定 LLM API Key（OpenAI/Anthropic 等）與金融資料 Key，執行後各代理人讀財報與股價、輸出訊號，風控與組合經理彙總，可跑回測模式。本站把 LLM 判斷換成公開公式，方便學習與驗算；真實代理人的理由文字本站不假裝生成。</p></details>
+</section>
+
+<section class="card"><h2>⑦ 覆蓋清單（對照原版 README 功能面）</h2>
+<div class="scroll"><table id="coverage"></table></div>
+<p class="mut">✅本頁真運算／🟡子集或規則式替代／⛔blocked（需 LLM Key、真財報、券商，本頁不假裝）。</p>
+</section>
+</div>
 <script>
-const DEMO={AAPL:{price:230,pe:32,pb:48,roe:150,debt:1.8,growth:6,margin:31,fcf:3.2,mom:18,vol:22,sent:.4,div:.5,moat:9,innov:7},
-MSFT:{price:430,pe:35,pb:12,roe:38,debt:.4,growth:14,margin:44,fcf:2.6,mom:12,vol:20,sent:.5,div:.7,moat:9,innov:9},
-NVDA:{price:135,pe:52,pb:45,roe:120,debt:.2,growth:70,margin:55,fcf:1.8,mom:65,vol:42,sent:.8,div:.03,moat:8,innov:10},
-TSLA:{price:250,pe:65,pb:12,roe:22,debt:.1,growth:8,margin:8,fcf:1.2,mom:-5,vol:48,sent:.1,div:0,moat:6,innov:9},
-GOOGL:{price:175,pe:23,pb:7,roe:31,debt:.1,growth:13,margin:32,fcf:4.1,mom:15,vol:24,sent:.45,div:.5,moat:9,innov:9}};
-function seeded(t){let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);const r=()=>{h=Math.imul(h^h>>>13,16777619);return((h>>>0)%1000)/1000};
-return{price:Math.round(20+r()*380),pe:Math.round(8+r()*55),pb:+(1+r()*20).toFixed(1),roe:Math.round(2+r()*45),debt:+(r()*2).toFixed(1),growth:Math.round(-5+r()*45),margin:Math.round(3+r()*45),fcf:+(r()*6).toFixed(1),mom:Math.round(-30+r()*90),vol:Math.round(15+r()*40),sent:+(r()*2-1).toFixed(2),div:+(r()*3).toFixed(1),moat:Math.round(r()*10),innov:Math.round(r()*10),mockGen:true}}
-const AGENTS=[
-["damodaran","Aswath Damodaran","估值院長：故事、數字、紀律估值","value",m=>(m.growth-12)*1.2+(28-m.pe)*1.1+m.margin*.6-m.debt*8],
-["graham","Ben Graham","價值投資之父：只買有安全邊際的隱藏寶石","value",m=>(22-m.pe)*2.2+(4-m.pb)*4+m.div*6-m.debt*12],
-["ackman","Bill Ackman","行動派投資人：大膽持倉、推動改變","growth",m=>m.moat*5+m.margin*1.1+(m.growth-10)*1.4-m.pe*.5],
-["wood","Cathie Wood","成長女王：相信創新與顛覆","growth",m=>m.innov*7+(m.growth-15)*1.8+m.mom*.35-m.pe*.35],
-["munger","Charlie Munger","巴菲特夥伴：只以合理價買優質企業","value",m=>m.moat*6+m.roe*.55+m.margin*.8-m.pe*.9-m.debt*7],
-["burry","Michael Burry","逆向獵手：找被低估與泡沫（本站規則化）","value",m=>(24-m.pe)*1.8-m.sent*28+m.fcf*5-m.mom*.3],
-["pabrai","Mohnish Pabrai","低風險高不確定性、複製好點子（規則化）","value",m=>m.fcf*7+(26-m.pe)*1.5+m.roe*.4-m.debt*9],
-["taleb","Nassim Taleb","尾部風險：先活下來、厭惡脆弱（規則化）","value",m=>-m.vol*1.15-m.debt*14+m.fcf*4+(m.div>0?10:-6)],
-["lynch","Peter Lynch","買你懂的、找十倍股（規則化）","growth",m=>(m.growth-12)*2+(30-m.pe)*.8+m.mom*.3],
-["fisher","Phil Fisher","成長品質：管理與研發護城河（規則化）","growth",m=>m.innov*4.5+m.moat*4+m.margin*.9-m.pe*.45],
-["jhunjhunwala","Rakesh Jhunjhunwala","大膽成長持倉（規則化）","growth",m=>(m.growth-10)*1.9+m.mom*.45+m.roe*.35-m.pe*.4],
-["druckenmiller","Stanley Druckenmiller","宏觀動能：順勢加碼（規則化）","growth",m=>m.mom*.95+m.sent*34+(m.growth-12)],
-["buffett","Warren Buffett","奧馬哈先知：合理價買優質公司","value",m=>m.moat*5.5+m.roe*.45+m.fcf*4.5-m.pe*.85-m.debt*6],
-["valuation","Valuation Agent 估值代理","計算內在價值並產生訊號（mock DCF 簡化）","analysis",m=>(m.growth*1.1+m.fcf*6-m.pe)*1.15],
-["sentiment","Sentiment Agent 情緒代理","分析市場情緒並產生訊號（mock 情緒值）","analysis",m=>m.sent*72+m.mom*.35],
-["fundamentals","Fundamentals Agent 基本面代理","分析基本面數據並產生訊號","analysis",m=>m.roe*.7+m.margin*1.05-m.debt*11+(m.growth-10)],
-["technicals","Technicals Agent 技術代理","分析技術指標並產生訊號（mock 動能）","analysis",m=>m.mom*1.25+(m.vol<30?8:-10)]];
-let cash=0,holdings={},ledger=[],pending=null,halted=false,lastConsensus={};
-const $=id=>document.getElementById(id),fmt=n=>"$"+Math.round(n).toLocaleString();
-$("agents").innerHTML=AGENTS.map(a=>`<label class="agent"><input type="checkbox" class="ag" value="${a[0]}" checked style="width:auto"> <b>${a[1]}</b><p>${a[2]}</p><span class="tag">${a[3]==="value"?"價值派":a[3]==="growth"?"成長派":"分析代理"}</span></label>`).join("");
-function preset(k){document.querySelectorAll(".ag").forEach(c=>{const a=AGENTS.find(x=>x[0]===c.value);c.checked=k==="all"||a[3]===k})}
-function metrics(t){return DEMO[t]||seeded(t)}
-function runAnalysis(){
- const tickers=$("tickers").value.toUpperCase().split(/[,\s]+/).filter(Boolean);
- const sel=AGENTS.filter(a=>document.querySelector(`.ag[value="${a[0]}"]`).checked);
- if(!tickers.length||!sel.length){$("status").textContent="⚠ 請至少輸入一支股票並選一位代理人。";return}
- if(cash===0&&!Object.keys(holdings).length)cash=+$("capital").value;
- const strat=$("strategy").value;lastConsensus={};let vhtml="",dhtml=`<table><tr><th>股票</th><th>共識分數</th><th>風控上限</th><th>組合經理決策</th><th>紙上數量／金額</th></tr>`;pending=[];
- for(const t of tickers){const m=metrics(t);let wsum=0,score=0;const rows=sel.map(a=>{const raw=a[4](m),sig=raw>16?"買入":raw<-16?"賣出":"持有",conf=Math.min(95,Math.round(35+Math.abs(raw)*.75));
-   let w=conf;if((strat==="value"&&a[3]==="value")||(strat==="growth"&&a[3]==="growth"))w*=2;wsum+=w;score+=w*(sig==="買入"?1:sig==="賣出"?-1:0);
-   const why=`PE ${m.pe}、ROE ${m.roe}%、成長 ${m.growth}%、利潤率 ${m.margin}%、動能 ${m.mom}%、波動 ${m.vol}%`;
-   return`<tr><td>${a[1]}</td><td class="${sig==="買入"?"buy":sig==="賣出"?"sell":"hold"}">${sig}</td><td>${conf}%</td><td>${why}</td></tr>`}).join("");
-  const cons=score/wsum;lastConsensus[t]=cons;
-  vhtml+=`<h3>${t}（示範價 ${fmt(m.price)}${m.mockGen?"，mock 產生指標":"，內建示範指標"}）</h3><table><tr><th>代理人</th><th>投票</th><th>信心</th><th>依據（示範數據）</th></tr>${rows}</table>`;
-  let capPct=Math.min(+$("maxPos").value,Math.max(4,42-m.vol*.55));if(strat==="defensive")capPct/=2;
-  const navNow=cash+Object.entries(holdings).reduce((s,[k,v])=>s+v*metrics(k).price,0);
-  const target=cons>0.12?navNow*Math.min(capPct/100,Math.abs(cons)*capPct/100*1.6):0;
-  const held=(holdings[t]||0)*m.price;let action="持有",qty=0,amt=0;
-  if(cons>0.12&&target>held){action="買入";amt=Math.min(target-held,cash);qty=Math.floor(amt/m.price);amt=qty*m.price}
-  else if(cons<-0.12&&holdings[t]){action="賣出";qty=holdings[t];amt=qty*m.price}
-  else if(cons<-0.12)action="賣出（無持倉，不做空）";
-  pending.push({t,action,qty,amt,price:m.price,cons});
-  dhtml+=`<tr><td><b>${t}</b></td><td>${cons.toFixed(2)}（-1~1）</td><td>上限 ${capPct.toFixed(1)}%（波動 ${m.vol}% 調整）</td><td class="${action.startsWith("買")?"buy":action.startsWith("賣")?"sell":"hold"}">${action}</td><td>${qty} 股／${fmt(amt)}</td></tr>`}
- $("votes").innerHTML=vhtml;$("decision").innerHTML=dhtml+"</table><p class='muted'>風控經理先算風險與部位上限，組合經理再依加權共識下最終決策——核准前不執行（原版 approval step）。</p>";
- $("approveBtn").disabled=halted;$("status").textContent=`✅ 分析完成：${tickers.join(", ")}，${sel.length} 位代理人投票。請看下方決策並核准紙上執行。`;renderPortfolio()}
-function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0).toString(16).padStart(8,"0")}
-function approve(){if(halted||!pending)return;let did=0;
- for(const p of pending){if(!p.qty)continue;if(p.action==="買入"){cash-=p.amt;holdings[p.t]=(holdings[p.t]||0)+p.qty}
-  else if(p.action==="賣出"){cash+=p.amt;holdings[p.t]=0;delete holdings[p.t]}
-  const prev=ledger.length?ledger[ledger.length-1].hash:"GENESIS";
-  const rec={time:new Date().toLocaleString("zh-TW"),fund:$("fundName").value,ticker:p.t,action:p.action,qty:p.qty,price:p.price,amount:p.amt,prev};
-  rec.hash=hash(JSON.stringify(rec));ledger.push(rec);did++}
- $("approveBtn").disabled=true;pending=null;renderPortfolio();renderLedger();
- $("status").textContent=did?`✅ 已紙上執行 ${did} 筆並寫入帳本（假錢，未下真單）。`:"ℹ️ 本次決策無可執行數量（持有或無持倉賣出），帳本未新增。"}
-function renderPortfolio(){const hv=Object.entries(holdings).reduce((s,[k,v])=>s+v*metrics(k).price,0);
- $("cash").textContent=fmt(cash);$("holdVal").textContent=fmt(hv);$("nav").textContent=fmt(cash+hv);
- $("holdings").innerHTML=Object.keys(holdings).length?`<table><tr><th>持倉</th><th>股數</th><th>示範價</th><th>市值</th></tr>${Object.entries(holdings).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td><td>${fmt(metrics(k).price)}</td><td>${fmt(v*metrics(k).price)}</td></tr>`).join("")}</table>`:"<p class='muted'>目前無持倉。</p>"}
-function renderLedger(){$("ledger").innerHTML=ledger.length?`<table><tr><th>時間</th><th>基金</th><th>股票</th><th>動作</th><th>數量</th><th>金額</th><th>雜湊（前筆→本筆）</th></tr>${ledger.map(r=>`<tr><td>${r.time}</td><td>${r.fund}</td><td>${r.ticker}</td><td>${r.action}</td><td>${r.qty}</td><td>${fmt(r.amount)}</td><td><code>${r.prev}→${r.hash}</code></td></tr>`).join("")}</table>`:"<p class='muted'>尚無紀錄。</p>"}
-function toggleKill(){halted=!halted;$("haltState").textContent=halted?"⛔ 已停機":"運行中";$("killBtn").textContent=halted?"▶ Kill switch：恢復運行（原版 h/r）":"🛑 Kill switch：停機（原版 h/r）";$("approveBtn").disabled=halted||!pending}
-function exportLedger(){const b=new Blob([JSON.stringify({fund:$("fundName").value,cash,holdings,ledger,note:"mock paper trading export"},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ai-hedge-fund-paper-ledger.json";a.click()}
-function runBacktest(){const tickers=$("tickers").value.toUpperCase().split(/[,\s]+/).filter(Boolean);const days=+$("btDays").value,cost=+$("btCost").value/100;
- let fund=[100],bench=[100];const seeds={};tickers.forEach(t=>seeds[t]=[...t].reduce((s,c)=>s+c.charCodeAt(0),7));
- const rnd=t=>{seeds[t]=(seeds[t]*1103515245+12345)%2147483648;return seeds[t]/2147483648};
- for(let d=0;d<days;d++){let fr=0,br=0;for(const t of tickers){const m=metrics(t);const r=(rnd(t)-.485)*m.vol/100/Math.sqrt(252)*2.2;br+=r/tickers.length;const tilt=lastConsensus[t]??0.3;fr+=(tilt>0.12?r:tilt<-0.12?0:r*.4)/tickers.length}
-  if(d%21===0)fr-=cost;fund.push(fund[d]*(1+fr));bench.push(bench[d]*(1+br))}
- const c=$("chart"),x=c.getContext("2d");x.clearRect(0,0,1000,300);const all=[...fund,...bench],mn=Math.min(...all)*.98,mx=Math.max(...all)*1.02;
- const draw=(s,col)=>{x.strokeStyle=col;x.lineWidth=3;x.beginPath();s.forEach((v,i)=>{const px=i/(s.length-1)*980+10,py=285-(v-mn)/(mx-mn)*265;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()};
- draw(bench,"#60a5fa");draw(fund,"#f5c542");
- let peak=100,dd=0;fund.forEach(v=>{peak=Math.max(peak,v);dd=Math.min(dd,v/peak-1)});
- $("btOut").innerHTML=`<b>mock 回測結果（${days} 天，${tickers.join(",")}）：</b>基金 ${(fund.at(-1)-100).toFixed(1)}%／基準 ${(bench.at(-1)-100).toFixed(1)}%／最大回撤 ${(dd*100).toFixed(1)}%。過去績效不代表未來（原版免責）。`+ $("btOut").innerHTML.split("。").slice(1).join("。")}
-const COV=[
-[1,"教育研究概念驗證、不真實交易、免責聲明","ℹ️ 資訊（頁首標示）"],
-[2,"安裝 pipx/uv/pip install aihf","⛔ blocked：不執行不安裝原版，僅列說明"],
-[3,"Financial Datasets 金鑰（價格/基本面/財報）或 x402 Base 錢包付款","⛔ blocked：無金鑰，改示範數據 mock"],
-[4,"模型金鑰：Anthropic/OpenAI/DeepSeek/Google/xAI/Kimi/TypeSafe","⛔ blocked：無金鑰，改規則式代理人 mock"],
-[5,"互動式終端 app（aihf 無參數啟動）","🟡 子集：改網頁互動版"],
-[6,"紙上交易：真實市場日＋假錢基金","🟡 mock：假錢真、市場日與價格為示範"],
-[7,"執行前核准步驟 approval（顯示確切決策）","✅ 可操作"],
-[8,"session history（原版 s 鍵）","✅ 可操作（帳本區）"],
-[9,"kill switch（原版 h/r）","✅ 可操作"],
-[10,"建立新基金：策略/資金/節奏/股票","✅ 可操作"],
-[11,"hash-chained ledger 存 ~/.hedge-fund/paper/<name>/、NAV 軌跡","🟡 子集：頁內雜湊鏈＋匯出，本機路徑 blocked"],
-[12,"回測：歷史重播、權益曲線 vs 基準","🟡 mock 歷史可操作"],
-[13,"回測結果存 research/、基金定義 mandates/（不含 tickers）","⛔ blocked 本機路徑，匯出 JSON 代替"],
-[14,"開發：poetry install / pytest","⛔ blocked：不執行原版"],
-[15,"貢獻流程/功能請求/MIT 授權","ℹ️ 資訊"],
-[16,"13 位投資大師代理人（Damodaran…Buffett）","🟡 規則式 mock，非 LLM、非本人"],
-[17,"Valuation 估值代理","🟡 簡化 mock"],
-[18,"Sentiment 情緒代理","🟡 mock 情緒值"],
-[19,"Fundamentals 基本面代理","✅ 規則可操作（示範數據）"],
-[20,"Technicals 技術代理","🟡 mock 動能"],
-[21,"Risk Manager 風控經理（風險與部位上限）","✅ 可操作"],
-[22,"Portfolio Manager 組合經理（最終決策與訂單）","✅ 紙上決策可操作，不下真單"]];
-$("coverage").innerHTML="<tr><th>#</th><th>原版文件項目</th><th>本站狀態</th></tr>"+COV.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
-cash=+$("capital").value;renderPortfolio();
+const $=id=>document.getElementById(id);const fmt=(x,d)=>x==null||!isFinite(x)?"—":Number(x).toFixed(d==null?2:d);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function metrics(){const v=id=>parseFloat($(id).value)||0;return{price:v("mPrice"),pe:v("mPE"),pb:v("mPB"),roe:v("mROE"),nm:v("mNM"),gr:v("mGR"),eg:v("mEG"),dr:v("mDR"),fcf:v("mFCF"),dy:v("mDY"),trend:v("mTrend"),rsi:v("mRSI"),sent:v("mSent"),insider:v("mInsider"),vol:v("mVol"),moat:v("mMoat"),mgmt:v("mMgmt"),disrupt:v("mDisrupt"),short:v("mShort")}}
+const ANALYSTS=[
+{id:"buffett",name:"巴菲特型（價值＋護城河）",school:"價值",w:3,fn:m=>clamp((m.moat-50)*1.2+(m.roe-12)*2.2+(15-m.pe)*2.5+(m.fcf-4)*4-(m.dr-40)*0.5,-100,100),why:m=>"護城河 "+m.moat+"、ROE "+m.roe+"%、PE "+m.pe+"、FCF殖利率 "+m.fcf+"%"},
+{id:"graham",name:"葛拉漢型（深度價值）",school:"價值",w:2,fn:m=>clamp((18-m.pe)*4+(2-m.pb)*22+(m.dy-2)*8-(m.dr-50)*0.8,-100,100),why:m=>"PE "+m.pe+"、PB "+m.pb+"、殖利率 "+m.dy+"%（便宜才買）"},
+{id:"munger",name:"蒙格型（優質企業）",school:"價值",w:2,fn:m=>clamp((m.nm-10)*3+(m.roe-12)*2+(m.mgmt-50)*0.7-(m.pe-25)*1.2,-100,100),why:m=>"淨利率 "+m.nm+"%、管理層 "+m.mgmt+"、PE "+m.pe},
+{id:"lynch",name:"彼得林區型（成長合理價）",school:"成長",w:2,fn:m=>{const peg=m.eg>0?m.pe/m.eg:9;return clamp((1.5-peg)*45+(m.gr-10)*1.6+(m.eg-10)*1.2,-100,100)},why:m=>"PEG "+fmt(m.eg>0?m.pe/m.eg:NaN)+"、營收成長 "+m.gr+"%、EPS成長 "+m.eg+"%"},
+{id:"wood",name:"伍德型（顛覆創新）",school:"成長",w:1.5,fn:m=>clamp((m.disrupt-50)*1.5+(m.gr-20)*1.8-(m.pe-40)*0.4,-100,100),why:m=>"顛覆潛力 "+m.disrupt+"、成長 "+m.gr+"%（不在乎短期 PE）"},
+{id:"ackman",name:"艾克曼型（集中＋催化劑）",school:"價值",w:1.5,fn:m=>clamp((m.fcf-4)*6+(m.moat-55)+(m.insider)*0.25-(m.dr-45)*0.6,-100,100),why:m=>"FCF殖利率 "+m.fcf+"%、內部人 "+m.insider},
+{id:"burry",name:"貝瑞型（逆向＋做空雷達）",school:"逆向",w:1.5,fn:m=>clamp((14-m.pe)*3.5-(m.sent)*0.45-(m.short-5)*3+(m.dy-2)*6,-100,100),why:m=>"情緒 "+m.sent+"（越熱越警戒）、做空比 "+m.short+"%"},
+{id:"druck",name:"杜肯米勒型（總經趨勢）",school:"總經",w:1.5,fn:m=>clamp(m.trend*2.6+(m.gr-8)*1.4-(m.vol-25)*0.8,-100,100),why:m=>"趨勢 "+m.trend+"%、成長 "+m.gr+"%、波動 "+m.vol+"%"},
+{id:"valuation",name:"估值分析師（DCF/DCF倍數）",school:"量化",w:2.5,fn:m=>clamp((m.fcf-5)*7+(16-m.pe)*2.2+(m.eg-8)*0.9,-100,100),why:m=>"FCF殖利率 "+m.fcf+"% vs PE "+m.pe},
+{id:"fundamental",name:"基本面分析師（財報體質）",school:"量化",w:2.5,fn:m=>clamp((m.roe-12)*2.4+(m.nm-8)*2+(m.gr-8)*1.1-(m.dr-45)*0.7,-100,100),why:m=>"ROE "+m.roe+"%、淨利率 "+m.nm+"%、負債比 "+m.dr+"%"},
+{id:"technical",name:"技術分析師（趨勢/RSI）",school:"量化",w:2,fn:m=>clamp(m.trend*2.2+(m.rsi>70?-(m.rsi-70)*2.4:m.rsi<30?(30-m.rsi)*1.6:(m.rsi-50)*0.7),-100,100),why:m=>"趨勢 "+m.trend+"%、RSI "+m.rsi},
+{id:"sentiment",name:"情緒分析師（新聞/內部人）",school:"量化",w:1.5,fn:m=>clamp(m.sent*0.65+m.insider*0.45,-100,100),why:m=>"新聞情緒 "+m.sent+"、內部人 "+m.insider},
+{id:"risk",name:"風控分析師（波動/槓桿）",school:"風控",w:2,fn:m=>clamp((28-m.vol)*2.4-(m.dr-45)*0.9-(m.short-6)*2,-100,100),why:m=>"波動 "+m.vol+"%、負債比 "+m.dr+"%（只管風險不管漲幅）"}];
+let lastVote=null,portfolio=[],ledgerRows=[],lastHash="GENESIS";
+function hashStr(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(16).padStart(8,"0")}
+function logLedger(type,detail){const t=new Date().toLocaleTimeString("zh-TW");const h=hashStr(lastHash+type+detail+t);ledgerRows.push({t,type,detail,hash:h,prev:lastHash});lastHash=h;renderLedger()}
+function renderLedger(){$("ledger").innerHTML="<tr><th>時間</th><th>事件</th><th style='text-align:left'>內容</th><th>雜湊</th><th>前一筆</th></tr>"+
+(ledgerRows.length?ledgerRows.slice().reverse().map(r=>"<tr><td>"+r.t+"</td><td>"+r.type+"</td><td style='text-align:left'>"+r.detail+"</td><td><code>"+r.hash+"</code></td><td><code>"+r.prev+"</code></td></tr>").join(""):"<tr><td colspan='5' class='mut'>尚無紀錄，先投票。</td></tr>")}
+function signalOf(score){return score>18?"買進":score<-18?"賣出":"持有"}
+function vote(silent){const m=metrics();let wsum=0,total=0;
+const rows=ANALYSTS.map(a=>{const wEl=$("w_"+a.id);const w=wEl?Math.max(0,parseFloat(wEl.value)||0):a.w;
+const score=a.fn(m),conf=clamp(35+Math.abs(score)*0.6,5,97);wsum+=w;total+=w*score;
+return{a,w,score,conf,sig:signalOf(score)}});
+const weighted=wsum?total/wsum:0;
+const buys=rows.filter(r=>r.sig==="買進").length,sells=rows.filter(r=>r.sig==="賣出").length,holds=rows.length-buys-sells;
+const agree=Math.max(buys,sells,holds)/rows.length*100;
+const finalSig=signalOf(weighted),finalConf=clamp(30+Math.abs(weighted)*0.55+ (agree-50)*0.25,5,97);
+lastVote={m,rows,weighted,finalSig,finalConf,buys,sells,holds,ticker:$("ticker").value};
+$("voteKpis").innerHTML=[["加權總分",fmt(weighted,1),"−100 極空 ～ +100 極多"],["基金決議",finalSig,"信心 "+fmt(finalConf,0)+"%"],
+["票數分佈","買 "+buys+"／持 "+holds+"／賣 "+sells,"共識度 "+fmt(agree,0)+"%"]]
+.map(x=>"<div class='kpi'><span>"+x[0]+"</span><b>"+x[1]+"</b><span>"+x[2]+"</span></div>").join("");
+let h="<tr><th>分析師</th><th>流派</th><th>分數</th><th style='text-align:left'>強度</th><th>訊號</th><th>信心</th><th>權重</th><th style='text-align:left'>理由（代入你的數字）</th></tr>";
+rows.forEach(r=>{const col=r.score>18?"#34d399":r.score<-18?"#fb7185":"#fbbf24";
+h+="<tr><td>"+r.a.name+"</td><td>"+r.a.school+"</td><td><b>"+fmt(r.score,0)+"</b></td><td><div class='bar'><i style='width:"+Math.abs(r.score)+"%;background:"+col+"'></i></div></td>"+
+"<td><span class='tag "+(r.sig==="買進"?"buy":r.sig==="賣出"?"sell":"hold")+"'>"+r.sig+"</span></td><td>"+fmt(r.conf,0)+"%</td>"+
+"<td><input id='w_"+r.a.id+"' type='number' step='0.5' min='0' value='"+r.w+"' style='width:64px'></td><td style='text-align:left' class='mut'>"+r.a.why(m)+"</td></tr>"});
+$("analystTable").innerHTML=h;
+if(!silent)logLedger("投票",$("ticker").value+" 加權總分 "+fmt(weighted,1)+" → "+finalSig+"（信心 "+fmt(finalConf,0)+"%）");
+return lastVote}
+function weightPreset(k){const map={equal:()=>1,value:a=>a.school==="價值"?4:a.school==="風控"?2:0.5,
+growth:a=>a.school==="成長"?4:a.school==="量化"?1.5:0.5,quant:a=>a.school==="量化"?4:a.school==="風控"?2.5:0.5};
+ANALYSTS.forEach(a=>{const el=$("w_"+a.id);if(el)el.value=map[k](a)});vote()}
+function sensitivity(){const base=metrics();const pes=[6,9,12,16,22,30,45,70];
+let h="<tr><th>假設 PE</th>"+ANALYSTS.slice(0,4).map(a=>"<th>"+a.name.split("（")[0]+"</th>").join("")+"<th>估值分析師</th><th>加權總分</th><th>決議</th></tr>";
+pes.forEach(pe=>{const m=Object.assign({},base,{pe});let ws=0,tot=0;
+ANALYSTS.forEach(a=>{const el=$("w_"+a.id),w=el?parseFloat(el.value)||0:a.w;ws+=w;tot+=w*a.fn(m)});
+const wavg=ws?tot/ws:0;
+h+="<tr><td>"+pe+"</td>"+ANALYSTS.slice(0,4).concat([ANALYSTS[8]]).map(a=>"<td>"+fmt(a.fn(m),0)+"</td>").join("")+
+"<td><b>"+fmt(wavg,1)+"</b></td><td>"+signalOf(wavg)+"</td></tr>"});
+$("sensTable").innerHTML=h+"<tr><td colspan='8' class='mut'>其他指標不變、只改 PE：看價值派多快翻臉。這就是敏感度分析。</td></tr>"}
+function decide(){const v=lastVote&&lastVote.ticker===$("ticker").value?lastVote:vote(true);const m=metrics();
+const cap=parseFloat($("capital").value)||0,maxPos=parseFloat($("maxPos").value)||25,volT=parseFloat($("volTarget").value)||18;
+const p=(parseFloat($("kellyP").value)||50)/100,b=parseFloat($("kellyB").value)||1,kf=parseFloat($("kellyF").value)||0.5;
+const kelly=b>0?p-(1-p)/b:0,kellyPos=clamp(kelly*kf*100,0,100);
+const volPos=m.vol>0?volT/m.vol*100:100;
+const confPos=Math.abs(v.weighted)/100*maxPos*1.6;
+let pos=v.finalSig==="持有"?0:Math.min(maxPos,kellyPos,volPos,confPos);
+const amount=cap*pos/100,shares=m.price>0?Math.floor(amount/m.price):0;
+const stop=parseFloat($("stopLoss").value)||12,maxLoss=amount*stop/100;
+const verdict=v.finalSig==="持有"?"持有觀望，不下單":(pos<1?"訊號有但風控把倉位壓到近乎零，等更好價格":(v.finalSig==="買進"?"紙上買進":"紙上賣出/避開"));
+$("decisionOut").innerHTML="<div class='grid3'>"+
+[["組合經理決策",verdict,$("fundName").value+" × "+$("ticker").value],
+["建議倉位",fmt(pos,1)+"%","約 "+Math.round(amount).toLocaleString()+" 元／"+shares.toLocaleString()+" 股（紙上）"],
+["三道風控上限","單檔 "+maxPos+"%／凱利 "+fmt(kellyPos,1)+"%／波動 "+fmt(volPos,1)+"%","取最小者，再受信心 "+fmt(confPos,1)+"% 調節"],
+["凱利原始值",fmt(kelly*100,1)+"%","勝率 "+fmt(p*100,0)+"%、盈虧比 "+b+"，已乘折扣 "+kf],
+["停損情境","−"+stop+"% → 虧 "+Math.round(maxLoss).toLocaleString()+" 元","占基金 "+fmt(cap?maxLoss/cap*100:0,2)+"%"],
+["投票依據","總分 "+fmt(v.weighted,1)+"／信心 "+fmt(v.finalConf,0)+"%","買 "+v.buys+" 持 "+v.holds+" 賣 "+v.sells]]
+.map(x=>"<div class='kpi'><span>"+x[0]+"</span><b style='font-size:16px'>"+x[1]+"</b><span>"+x[2]+"</span></div>").join("")+"</div>";
+logLedger("決策",verdict+" "+$("ticker").value+" 倉位 "+fmt(pos,1)+"%（紙上）");
+return{pos,amount,shares,verdict}}
+function addToPortfolio(){const d=decide();if(d.pos<0.5){$("pfMsg").textContent="倉位太小或決議持有，未加入組合。先調整指標或權重再試。";return}
+const m=metrics();portfolio.push({ticker:$("ticker").value,price:m.price,shares:d.shares,pos:d.pos,score:lastVote.weighted});
+renderPortfolio();logLedger("加入組合",$("ticker").value+" "+d.shares+" 股 @"+m.price+"（紙上）")}
+function clearPortfolio(){portfolio=[];renderPortfolio();logLedger("清空組合","紙上組合歸零")}
+function renderPortfolio(){const cap=parseFloat($("capital").value)||1;
+if(!portfolio.length){$("pfTable").innerHTML="<tr><td class='mut'>（空）</td></tr>";$("pfBars").innerHTML="";return}
+const totalPos=portfolio.reduce((s,x)=>s+x.pos,0);
+$("pfTable").innerHTML="<tr><th>標的</th><th>股價</th><th>股數</th><th>金額</th><th>倉位%</th><th>投票分</th></tr>"+
+portfolio.map(x=>"<tr><td>"+x.ticker+"</td><td>"+x.price+"</td><td>"+x.shares.toLocaleString()+"</td><td>"+Math.round(x.price*x.shares).toLocaleString()+"</td><td>"+fmt(x.pos,1)+"</td><td>"+fmt(x.score,0)+"</td></tr>").join("")+
+"<tr><td><b>合計</b></td><td></td><td></td><td><b>"+Math.round(portfolio.reduce((s,x)=>s+x.price*x.shares,0)).toLocaleString()+"</b></td><td><b>"+fmt(totalPos,1)+"</b></td><td></td></tr>";
+$("pfBars").innerHTML=portfolio.map(x=>"<div class='row'><span style='width:170px'>"+x.ticker+"</span><div class='bar' style='flex:1'><i style='width:"+clamp(x.pos,0,100)+"%;background:#a78bfa'></i></div><span>"+fmt(x.pos,1)+"%</span></div>").join("")+
+"<div class='row'><span style='width:170px'>現金</span><div class='bar' style='flex:1'><i style='width:"+clamp(100-totalPos,0,100)+"%;background:#475569'></i></div><span>"+fmt(Math.max(0,100-totalPos),1)+"%</span></div>";
+$("pfMsg").textContent=totalPos>100?"⚠️ 總倉位超過 100%，等於開槓桿——風控經理在原版會擋下，本站先警告你。":"總倉位 "+fmt(totalPos,1)+"%，現金 "+fmt(100-totalPos,1)+"%。紙上模擬，未下真單。"}
+const PRESETS={value:{t:"DEMO 價值製造",mPrice:85,mPE:11,mPB:1.2,mROE:16,mNM:12,mGR:8,mEG:10,mDR:35,mFCF:7,mDY:4.2,mTrend:6,mRSI:55,mSent:25,mInsider:30,mVol:22,mMoat:70,mMgmt:65,mDisrupt:35,mShort:3},
+growth:{t:"DEMO 成長科技",mPrice:240,mPE:38,mPB:9,mROE:24,mNM:22,mGR:42,mEG:48,mDR:28,mFCF:2.5,mDY:0.4,mTrend:22,mRSI:68,mSent:70,mInsider:10,mVol:38,mMoat:60,mMgmt:75,mDisrupt:85,mShort:6},
+bubble:{t:"DEMO 泡沫概念",mPrice:180,mPE:95,mPB:18,mROE:4,mNM:2,mGR:18,mEG:5,mDR:62,mFCF:-2,mDY:0,mTrend:35,mRSI:84,mSent:92,mInsider:-60,mVol:65,mMoat:20,mMgmt:35,mDisrupt:70,mShort:14},
+distress:{t:"DEMO 困境傳產",mPrice:18,mPE:7,mPB:0.5,mROE:3,mNM:1.5,mGR:-9,mEG:-25,mDR:78,mFCF:9,mDY:6.5,mTrend:-28,mRSI:28,mSent:-65,mInsider:45,mVol:42,mMoat:25,mMgmt:40,mDisrupt:10,mShort:9}};
+function presetStock(k){const p=PRESETS[k];$("ticker").value=p.t;for(const key in p)if(key!=="t")$(key).value=p[key];vote()}
+function randomStock(){const r=(a,b)=>Math.round((a+Math.random()*(b-a))*10)/10;
+$("ticker").value="DEMO 隨機"+Math.floor(Math.random()*900+100);
+const vals={mPrice:r(15,400),mPE:r(6,60),mPB:r(0.4,12),mROE:r(-5,35),mNM:r(-8,38),mGR:r(-20,70),mEG:r(-30,80),mDR:r(15,85),mFCF:r(-4,11),mDY:r(0,7),mTrend:r(-35,40),mRSI:r(18,88),mSent:r(-90,90),mInsider:r(-80,80),mVol:r(14,60),mMoat:r(5,95),mMgmt:r(10,95),mDisrupt:r(5,95),mShort:r(0.5,16)};
+for(const k in vals)$(k).value=vals[k];vote()}
+function rng(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}}
+function runBT(seed){const v=lastVote||vote(true);const m=metrics();
+const drift=(parseFloat($("btDrift").value)||0)/100/252,vol=m.vol/100/Math.sqrt(252);
+const cost=(parseFloat($("btCost").value)||0)/100,reb=Math.max(1,parseInt($("btReb").value)||20);
+const r=rng(seed);let price=100,bench=100,strat=100,inMarket=false,trades=0;
+const stratCurve=[100],benchCurve=[100],rets=[];
+for(let t=1;t<=250;t++){const shock=(r()+r()+r()-1.5)/1.5;const ret=drift+shock*vol;
+if((t-1)%reb===0){const want=v.weighted>5;if(want!==inMarket){strat*=1-cost;trades++;inMarket=want}}
+price*=1+ret;bench*=1+ret;if(inMarket)strat*=1+ret;
+rets.push(inMarket?ret:0);stratCurve.push(strat);benchCurve.push(bench)}
+function stats(curve,rr){const mean=rr.reduce((a,b)=>a+b,0)/rr.length,sd=Math.sqrt(rr.reduce((a,b)=>a+(b-mean)**2,0)/rr.length);
+let peak=curve[0],mdd=0;curve.forEach(x=>{peak=Math.max(peak,x);mdd=Math.min(mdd,x/peak-1)});
+return{total:curve[curve.length-1]-100,vol:sd*Math.sqrt(252)*100,sharpe:sd?mean/sd*Math.sqrt(252):0,mdd:mdd*100}}
+return{stratCurve,benchCurve,trades,s:stats(stratCurve,rets)}}
+function backtest(){vote(true);const seed=parseInt($("btSeed").value)||42;const bt=runBT(seed);
+const cv=$("btChart"),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
+const all=bt.stratCurve.concat(bt.benchCurve);let mx=Math.max.apply(null,all),mn=Math.min.apply(null,all);const pad=(mx-mn)*0.08;mx+=pad;mn-=pad;
+const X=i=>40+i/250*(cv.width-70),Y=v=>20+(mx-v)/(mx-mn)*(cv.height-60);
+ctx.strokeStyle="#475569";ctx.beginPath();ctx.moveTo(40,Y(100));ctx.lineTo(cv.width-30,Y(100));ctx.stroke();
+[[bt.stratCurve,"#a78bfa","策略（訊號持有/空手）"],[bt.benchCurve,"#64748b","買入持有基準"]].forEach((cfg,ci)=>{
+ctx.strokeStyle=cfg[1];ctx.lineWidth=ci?1.6:2.6;ctx.beginPath();cfg[0].forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));ctx.stroke();
+ctx.fillStyle=cfg[1];ctx.font="13px sans-serif";ctx.fillText(cfg[2],50,24+ci*17)});
+const benchTotal=bt.benchCurve[250]-100;
+$("btOut").innerHTML=[["策略總報酬",fmt(bt.s.total,1)+"%","250 日，含成本"],["基準總報酬",fmt(benchTotal,1)+"%","買入持有"],
+["超額報酬",fmt(bt.s.total-benchTotal,1)+"%","策略 − 基準"],["策略年化波動",fmt(bt.s.vol,1)+"%","空手期間波動為 0"],
+["夏普比率",fmt(bt.s.sharpe),"報酬/波動"],["最大回撤",fmt(bt.s.mdd,1)+"%","交易次數 "+bt.trades+" 次"]]
+.map(x=>"<div class='kpi'><span>"+x[0]+"</span><b>"+x[1]+"</b><span>"+x[2]+"</span></div>").join("");
+$("btMsg").textContent="種子 "+seed+"、投票總分 "+fmt(lastVote.weighted,1)+"（>5 才持有）。示範路徑回測，換種子結果就變——這正是回測過擬合的陷阱，原版回測同理要小心。";
+logLedger("回測","種子 "+seed+" 策略 "+fmt(bt.s.total,1)+"% vs 基準 "+fmt(benchTotal,1)+"%")}
+function backtestMulti(){vote(true);const base=parseInt($("btSeed").value)||42;const totals=[],benches=[];
+for(let i=0;i<20;i++){const bt=runBT(base+i*7);totals.push(bt.s.total);benches.push(bt.benchCurve[250]-100)}
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;const wins=totals.filter((t,i)=>t>benches[i]).length;
+const sorted=totals.slice().sort((a,b)=>a-b);
+$("btMsg").textContent="20 個種子：策略平均 "+fmt(avg(totals),1)+"%（中位 "+fmt(sorted[10],1)+"%、最差 "+fmt(sorted[0],1)+"%、最好 "+fmt(sorted[19],1)+"%），基準平均 "+fmt(avg(benches),1)+"%，策略贏 "+wins+"/20 次。單一種子好看沒用，看分布。";
+logLedger("回測分布","20 種子平均 "+fmt(avg(totals),1)+"% vs 基準 "+fmt(avg(benches),1)+"%")}
+function exportLedger(){const blob=new Blob([JSON.stringify({fund:$("fundName").value,exportedAt:new Date().toISOString(),ledger:ledgerRows,portfolio},null,2)],{type:"application/json"});
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ai-hedge-fund-ledger.json";a.click()}
+const ROSTER=ANALYSTS.map(a=>[a.name,a.school,{"價值":"便宜＋好公司才買，貴就等。","成長":"成長速度能撐得起估值就買。","逆向":"大家越嗨越警戒，找被錯殺的。","總經":"先看趨勢與資金面，再看個股。","量化":"公式算分，不帶感情。","風控":"只問會不會爆倉，不問會漲多少。"}[a.school]||""]);
+$("roster").innerHTML="<tr><th>分析師</th><th>流派</th><th style='text-align:left'>邏輯白話</th><th>預設權重</th></tr>"+
+ANALYSTS.map(a=>"<tr><td>"+a.name+"</td><td>"+a.school+"</td><td style='text-align:left'>"+ROSTER.find(r=>r[0]===a.name)[2]+"</td><td>"+a.w+"</td></tr>").join("");
+const COV=[["建立基金（資金/上限/標的）","✅真運算","資金與風控參數參與倉位計算"],["13 位分析師投票","🟡規則式替代","原版 LLM 代理人；本站公開公式即時評分"],["加權彙總與信心","✅真運算","權重可調、共識度計算"],["風控經理（凱利/波動/單檔上限）","✅真運算","三道上限取最小"],["組合經理決策","✅真運算","方向×信心×風控合成紙上決策"],["紙上組合與現金比例","✅真運算","含超倉警告"],["回測（訊號/成本/基準）","🟡子集","示範價格路徑，非真歷史行情"],["多種子回測分布","✅真運算","20 種子平均/中位/勝率"],["決策帳本＋雜湊鏈","🟡子集","示範稽核概念，可匯出 JSON"],["敏感度分析","✅真運算","PE 變動對投票的影響"],["真實財報資料串接","⛔blocked","需金融資料 API Key"],["LLM 代理人理由生成","⛔blocked","需 LLM Key，本站不假裝生成"],["真實下單","⛔blocked","紙上模擬，永不下單"]];
+$("coverage").innerHTML="<tr><th>原版功能</th><th>狀態</th><th style='text-align:left'>說明</th></tr>"+COV.map(c=>"<tr><td>"+c[0]+"</td><td>"+c[1]+"</td><td style='text-align:left'>"+c[2]+"</td></tr>").join("");
+vote(true);renderLedger();renderPortfolio();decide();backtest();
+</script>
+<div class="wrap" style="padding-top:0">
+<section class="card"><h2>⑧ 多檔批次投票（原版 tickers 清單模式）</h2>
+<p class="mut">原版可一次給多檔股票讓團隊逐檔投票。以下 8 檔示範標的用目前權重即時跑完 13 位分析師，依加權總分排名，並給建議倉位（受單檔上限與波動目標約束）。點「載入」把該檔指標帶回上方細看。</p>
+<div class="row"><button onclick="batchVote()">🔁 用目前權重批次投票</button>
+<button class="ghost" onclick="batchAllocate()">依分數自動配置組合</button>
+<button class="ghost" onclick="batchExport()">匯出批次結果 CSV</button></div>
+<div class="scroll"><table id="batchTable" style="margin-top:10px"></table></div>
+<p class="mut" id="batchMsg"></p></section>
+
+<section class="card"><h2>⑨ 蒙地卡羅組合模擬（紙上）</h2>
+<p class="mut">用目前紙上組合（空組合則用批次前三名等權）或自訂參數，模擬 1000 條 250 日路徑，看最終資金分布：中位、10% 壞情境、90% 好情境、虧損機率。</p>
+<div class="grid4">
+<div><label>預期年報酬 %</label><input id="mcMu" type="number" value="10"></div>
+<div><label>年化波動 %</label><input id="mcVol" type="number" value="20"></div>
+<div><label>模擬路徑數</label><input id="mcN" type="number" value="1000" step="500"></div>
+<div><label>每月加碼（元）</label><input id="mcAdd" type="number" value="0" step="1000"></div>
+</div>
+<div class="row" style="margin-top:10px"><button onclick="monteCarlo()">🎲 執行蒙地卡羅</button>
+<button class="ghost" onclick="mcPreset('bear')">熊市參數</button>
+<button class="ghost" onclick="mcPreset('base')">基準參數</button>
+<button class="ghost" onclick="mcPreset('bull')">牛市參數</button></div>
+<canvas id="mcChart" width="1080" height="300" style="margin-top:10px"></canvas>
+<div class="grid3" id="mcOut" style="margin-top:12px"></div>
+<p class="mut">蒙地卡羅假設報酬常態分布，真實市場有肥尾（極端事件比模型多），壞情境通常比模擬更壞。</p></section>
+
+<section class="card"><h2>⑩ 分析師共識矩陣（誰跟誰常同邊）</h2>
+<p class="mut">用 8 檔批次標的計算分析師兩兩訊號一致率。高度一致代表邏輯重疊、分散效果差；價值派與成長派常不一致是正常的。</p>
+<div class="row"><button onclick="consensus()">計算共識矩陣</button>
+<button class="ghost" onclick="disagreement()">看目前標的最大分歧</button></div>
+<div class="scroll"><table id="consTable" style="margin-top:10px"></table></div>
+<p class="mut" id="consMsg"></p></section>
+</div>
+<script>
+const BATCH=[
+{t:"2330 台積電型",price:1025,pe:23,pb:5.5,roe:30,nm:41,gr:28,eg:32,dr:30,fcf:3.5,dy:1.6,trend:14,rsi:62,sent:55,insider:20,vol:24,moat:92,mgmt:88,disrupt:65,short:1.2},
+{t:"2317 鴻海型",price:178,pe:15,pb:1.7,roe:11,nm:2.9,gr:11,eg:14,dr:57,fcf:4.5,dy:3,trend:8,rsi:58,sent:35,insider:15,vol:26,moat:55,mgmt:70,disrupt:40,short:2.5},
+{t:"NVDA 輝達型",price:138,pe:47,pb:38,roe:91,nm:56,gr:114,eg:120,dr:36,fcf:1.8,dy:0.03,trend:26,rsi:71,sent:80,insider:-25,vol:42,moat:85,mgmt:90,disrupt:95,short:1.8},
+{t:"2603 長榮型",price:205,pe:6.3,pb:1.2,roe:38,nm:38,gr:58,eg:110,dr:43,fcf:12,dy:8.8,trend:18,rsi:66,sent:48,insider:5,vol:45,moat:45,mgmt:60,disrupt:15,short:4.2},
+{t:"2882 國泰金型",price:62,pe:12,pb:1.3,roe:11,nm:18,gr:22,eg:28,dr:92,fcf:5,dy:3.2,trend:5,rsi:54,sent:30,insider:10,vol:20,moat:60,mgmt:65,disrupt:25,short:1.5},
+{t:"TSLA 特斯拉型",price:342,pe:110,pb:16,roe:15,nm:7,gr:1,eg:-18,dr:43,fcf:1.2,dy:0,trend:20,rsi:69,sent:62,insider:-40,vol:55,moat:55,mgmt:45,disrupt:80,short:3.1},
+{t:"1216 統一型",price:82,pe:23,pb:2.6,roe:11,nm:4.1,gr:6,eg:9,dr:46,fcf:3.8,dy:3.3,trend:2,rsi:51,sent:15,insider:20,vol:15,moat:65,mgmt:72,disrupt:20,short:0.8},
+{t:"3008 大立光型",price:2680,pe:16,pb:3,roe:25,nm:31,gr:10,eg:12,dr:26,fcf:5.5,dy:3.4,trend:-4,rsi:44,sent:-5,insider:25,vol:28,moat:80,mgmt:78,disrupt:35,short:2}];
+let batchRows=[];
+function batchVote(){const maxPos=parseFloat($("maxPos").value)||25,volT=parseFloat($("volTarget").value)||18;
+batchRows=BATCH.map(b=>{let ws=0,tot=0;const scores=ANALYSTS.map(a=>{const el=$("w_"+a.id),w=el?parseFloat(el.value)||0:a.w;const s=a.fn(b);ws+=w;tot+=w*s;return s});
+const wavg=ws?tot/ws:0;const buys=scores.filter(s=>s>18).length,sells=scores.filter(s=>s<-18).length;
+const pos=wavg>18?Math.min(maxPos,volT/b.vol*100,wavg/100*maxPos*1.6):0;
+return{b,scores,wavg,buys,sells,sig:signalOf(wavg),pos}});
+batchRows.sort((x,y)=>y.wavg-x.wavg);
+$("batchTable").innerHTML="<tr><th>排名/標的</th><th>加權總分</th><th>決議</th><th>買/賣票</th><th>建議倉位%</th><th>PE</th><th>ROE%</th><th>成長%</th><th></th></tr>"+
+batchRows.map((r,i)=>"<tr><td>"+(i+1)+". "+r.b.t+"</td><td><b>"+fmt(r.wavg,1)+"</b></td><td><span class='tag "+(r.sig==="買進"?"buy":r.sig==="賣出"?"sell":"hold")+"'>"+r.sig+"</span></td><td>"+r.buys+" / "+r.sells+"</td><td>"+fmt(r.pos,1)+"</td><td>"+r.b.pe+"</td><td>"+r.b.roe+"</td><td>"+r.b.gr+"</td><td><button class='ghost' onclick='loadBatch("+i+")'>載入</button></td></tr>").join("");
+const totPos=batchRows.reduce((s,r)=>s+r.pos,0);
+$("batchMsg").textContent="8 檔投票完成，建議總倉位 "+fmt(totPos,1)+"%（現金 "+fmt(Math.max(0,100-totPos),1)+"%）。改上方權重再按一次，排名會跟著變。";
+logLedger("批次投票","8 檔完成，第一名 "+batchRows[0].b.t+"（"+fmt(batchRows[0].wavg,1)+" 分）")}
+function loadBatch(i){const b=batchRows[i].b;$("ticker").value=b.t;
+const map={mPrice:"price",mPE:"pe",mPB:"pb",mROE:"roe",mNM:"nm",mGR:"gr",mEG:"eg",mDR:"dr",mFCF:"fcf",mDY:"dy",mTrend:"trend",mRSI:"rsi",mSent:"sent",mInsider:"insider",mVol:"vol",mMoat:"moat",mMgmt:"mgmt",mDisrupt:"disrupt",mShort:"short"};
+for(const k in map)$(k).value=b[map[k]];vote();window.scrollTo(0,0)}
+function batchAllocate(){if(!batchRows.length)batchVote();portfolio=[];
+const cap=parseFloat($("capital").value)||0;
+batchRows.filter(r=>r.pos>=2).forEach(r=>{const amt=cap*r.pos/100;portfolio.push({ticker:r.b.t,price:r.b.price,shares:Math.floor(amt/r.b.price),pos:r.pos,score:r.wavg})});
+renderPortfolio();logLedger("自動配置","依批次分數配置 "+portfolio.length+" 檔（紙上）");
+$("batchMsg").textContent="已把建議倉位 ≥2% 的 "+portfolio.length+" 檔加入紙上組合，往上看組合表。"}
+function batchExport(){if(!batchRows.length)batchVote();
+let csv="ticker,score,signal,buyVotes,sellVotes,suggestedPosPct,pe,roe,growth\n";
+batchRows.forEach(r=>csv+=[r.b.t,fmt(r.wavg,1),r.sig,r.buys,r.sells,fmt(r.pos,1),r.b.pe,r.b.roe,r.b.gr].join(",")+"\n");
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="batch-vote.csv";a.click()}
+function monteCarlo(){const cap=parseFloat($("capital").value)||1000000;
+const mu=(parseFloat($("mcMu").value)||0)/100,vol=(parseFloat($("mcVol").value)||20)/100;
+const N=clamp(parseInt($("mcN").value)||1000,100,5000),add=parseFloat($("mcAdd").value)||0;
+const dt=1/252,drift=(mu-vol*vol/2)*dt,sd=vol*Math.sqrt(dt);const finals=[],samplePaths=[];
+for(let n=0;n<N;n++){let v=cap;const path=[v];
+for(let t=1;t<=250;t++){let u=0;for(let k=0;k<4;k++)u+=Math.random();const z=(u-2)/0.577;
+v*=Math.exp(drift+sd*z);if(t%21===0)v+=add;if(n<40)path.push(v)}
+finals.push(v);if(n<40)samplePaths.push(path)}
+finals.sort((a,b)=>a-b);const q=p=>finals[Math.floor(p*(N-1))];
+const lossProb=finals.filter(v=>v<cap+add*12).length/N*100;
+const cv=$("mcChart"),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
+let mx=-1e18,mn=1e18;samplePaths.forEach(p=>p.forEach(v=>{mx=Math.max(mx,v);mn=Math.min(mn,v)}));
+const X=i=>40+i/250*(cv.width-70),Y=v=>20+(mx-v)/(mx-mn)*(cv.height-60);
+ctx.strokeStyle="#475569";ctx.beginPath();ctx.moveTo(40,Y(cap));ctx.lineTo(cv.width-30,Y(cap));ctx.stroke();
+samplePaths.forEach((p,pi)=>{ctx.strokeStyle=pi?"rgba(167,139,250,0.25)":"#a78bfa";ctx.lineWidth=pi?1:2;ctx.beginPath();
+p.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));ctx.stroke()});
+ctx.fillStyle="#a49ec4";ctx.font="13px sans-serif";ctx.fillText("前 40 條路徑（共模擬 "+N+" 條）",50,24);
+const money=v=>Math.round(v).toLocaleString()+" 元";
+$("mcOut").innerHTML=[["中位結果（50%）",money(q(0.5)),"一半路徑比這好、一半比這差"],
+["壞情境（10%）",money(q(0.1)),"10% 路徑比這更差"],["好情境（90%）",money(q(0.9)),"10% 路徑比這更好"],
+["虧損機率",fmt(lossProb,1)+"%","最終低於投入本金"],["最差 1%",money(q(0.01)),"肥尾提醒：真實可能更差"],
+["最佳 1%",money(q(0.99)),"別拿這當目標"]]
+.map(x=>"<div class='kpi'><span>"+x[0]+"</span><b style='font-size:16px'>"+x[1]+"</b><span>"+x[2]+"</span></div>").join("");
+logLedger("蒙地卡羅",N+" 條路徑，中位 "+money(q(0.5))+"，虧損機率 "+fmt(lossProb,1)+"%")}
+function mcPreset(k){const set=(mu,vol)=>{$("mcMu").value=mu;$("mcVol").value=vol;monteCarlo()};
+if(k==="bear")set(-12,32);else if(k==="bull")set(22,24);else set(10,20)}
+function consensus(){if(!batchRows.length)batchVote();
+const sigs=ANALYSTS.map((a,ai)=>BATCH.map(b=>signalOf(a.fn(b))));
+let h="<tr><th>分析師</th>"+ANALYSTS.map(a=>"<th>"+a.name.slice(0,3)+"</th>").join("")+"</tr>";
+ANALYSTS.forEach((a,i)=>{h+="<tr><td>"+a.name.split("（")[0]+"</td>"+ANALYSTS.map((_,j)=>{
+const same=sigs[i].filter((s,k)=>s===sigs[j][k]).length/8*100;
+const col=i===j?"#475569":same>=75?"#34d399":same>=50?"#fbbf24":"#fb7185";
+return "<td style='color:"+col+"'>"+fmt(same,0)+"</td>"}).join("")+"</tr>"});
+$("consTable").innerHTML=h;
+$("consMsg").textContent="數字=8 檔中訊號一致率%。綠 ≥75%（邏輯重疊）、黃 50~74%、紅 <50%（常對立）。權重全壓在高度一致的一群，等於只聽一種聲音。"}
+function disagreement(){const v=vote(true);const sorted=v.rows.slice().sort((a,b)=>b.score-a.score);
+const top=sorted[0],bot=sorted[sorted.length-1];
+$("consMsg").innerHTML="目前標的 <b>"+$("ticker").value+"</b> 最大分歧：最看多 <b>"+top.a.name+"</b>（"+fmt(top.score,0)+" 分："+top.a.why(v.m)+"）vs 最看空 <b>"+bot.a.name+"</b>（"+fmt(bot.score,0)+" 分："+bot.a.why(v.m)+"）。分差 "+fmt(top.score-bot.score,0)+" 分——分歧越大，倉位越該保守，這就是風控存在的理由。"}
+batchVote();monteCarlo();consensus();
 </script></body></html>
